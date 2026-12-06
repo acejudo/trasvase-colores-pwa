@@ -1,0 +1,125 @@
+# Trasvase: contexto del proyecto
+
+Juego web de ordenar agua de colores entre tubos ("water sort puzzle"). Es un proyecto personal **sin anuncios, sin dependencias y sin paso de compilación**. Se publica en GitHub Pages y se instala como PWA en el móvil.
+
+## Principios (no romperlos)
+
+- **Simple**: HTML + CSS + JS plano en un único `index.html`. Sin frameworks, sin npm, sin bundler.
+- **Táctil primero**: se juega en el móvil, en vertical y con una sola pantalla sin scroll.
+- **Funciona solo**: `index.html` debe funcionar aunque se abra sin el resto de archivos. El resto sirve solo para la PWA.
+- **Ayudas**: Deshacer viene activado por defecto y Pista desactivada; las dos se cambian en Ajustes. Reiniciar siempre está visible.
+- **Niveles deterministas**: el nivel N es siempre el mismo en cualquier dispositivo.
+- Textos de la interfaz en **español**.
+
+## Archivos
+
+| Archivo | Qué es |
+|---|---|
+| `index.html` | Todo el juego: CSP, estilos, marcado y lógica. Al final del script registra el service worker. |
+| `sw.js` | Service worker: caché para jugar sin conexión. Contiene la constante `CACHE` con la versión. |
+| `manifest.webmanifest` | Manifiesto PWA: nombre, colores, orientación vertical e iconos. |
+| `icon.svg`, `icon-192.png`, `icon-512.png` | Iconos. Los PNG se generaron desde el SVG. |
+| `baloo2-latin.woff2`, `OFL-Baloo2.txt` | Fuente Baloo 2 (subconjunto latino, variable 400–800) alojada en el repositorio, y su licencia SIL OFL 1.1, que debe acompañarla. |
+| `README.md` | Descripción pública del repositorio. |
+| `herramientas/actualizar-csp.mjs` | Recalcula la CSP de `index.html` (no se publica en la caché de la PWA). |
+| `.gitattributes`, `.gitignore` | Fuerzan saltos de línea LF (necesario para los hashes de la CSP) e ignoran archivos locales. |
+
+## Seguridad: Content-Security-Policy por hash
+
+`index.html` empieza con un `<meta http-equiv="Content-Security-Policy">` que solo permite ejecutar **el** `<script>` y **el** `<style>` cuyo hash sha256 coincide. Así se mantiene el archivo único sin permitir código inyectado.
+
+- **Después de cualquier cambio en el `<script>` o en el `<style>`, ejecuta `node herramientas/actualizar-csp.mjs`** (y `--comprobar` antes de un commit). Si no, el navegador bloquea el código y el juego aparece vacío, también en local.
+- Solo debe haber un `<script>` y un `<style>` en línea. Nada de `onclick=`, `style="…"` en el marcado ni `innerHTML` con atributos `style`: los estilos dinámicos se ponen con `el.style.x = …` o `el.style.setProperty('--var', …)`, que la CSP sí permite.
+- Archivos siempre con saltos de línea LF: con CRLF los hashes cambian.
+- Live Server inyecta un script de recarga automática que la CSP bloquea: el juego funciona, pero hay que recargar a mano.
+- `load()` valida y reconstruye lo guardado en `localStorage` (que comparten todas las páginas de `usuario.github.io`); si algo no encaja, empieza en el nivel 1.
+
+**Al cambiar cualquier archivo publicado, sube la versión de `CACHE` en `sw.js`** (`trasvase-v1` → `trasvase-v2`…). Si no se hace, los móviles con la app instalada siguen sirviendo la versión antigua. Si se añade un archivo nuevo, inclúyelo también en la lista `FILES` de `sw.js`. La instalación descarga `FILES` con `cache: 'reload'` para saltarse la caché HTTP del navegador (GitHub Pages sirve con `max-age=600`); no quitarlo, o una versión nueva podría guardar archivos antiguos.
+
+## Estructura de `index.html`
+
+El script está envuelto en un bloque `{ … }` y se organiza en secciones marcadas con comentarios `/* ---------- … ---------- */`:
+
+1. **Constantes**: `COLORS` (12 colores en hex), `CAP = 4` (capacidad de cada tubo) y `KEY = 'trasvase-v1'` (clave de localStorage). También `RM`, que indica si el usuario prefiere movimiento reducido.
+2. **Reglas**: funciones puras sobre un array de tubos.
+   - `top`, `run` (cuántas unidades del mismo color hay arriba), `full1` (tubo lleno de un solo color), `done`, `won`.
+   - `canPour(ts,a,b)`: el origen no está vacío ni completo, el destino tiene sitio, y el destino está vacío o su color de arriba coincide.
+   - `amount`: se vierte todo el bloque superior del mismo color que quepa. `apply` devuelve un estado nuevo.
+3. **Solucionador**: `solve(start, limit)` hace una búsqueda en profundidad con memoria.
+   - La clave del estado ordena los tubos para tratar como iguales los estados simétricos.
+   - `moves()` poda movimientos inútiles: no mueve un tubo de un solo color a uno vacío, y entre varios tubos vacíos solo prueba el primero. Además, prueba antes los vertidos sobre el mismo color que los vertidos a un tubo vacío.
+   - Devuelve la lista de movimientos `[[a,b],…]` o `null`. `limit` es el número máximo de nodos que explora.
+4. **Generador**: `genLevel(L)`.
+   - Usa un RNG con semilla (`mulberry32`). La semilla es `L*9973 + intento*7919 + 17`.
+   - Elige `colorsFor(L)` colores al azar de la paleta, baraja las unidades y las reparte en tubos llenos. Después añade **2 tubos vacíos**.
+   - Descarta los repartos con un tubo ya completo o con demasiadas parejas adyacentes iguales (niveles demasiado fáciles).
+   - Valida cada nivel con `solve(ts, 60000)` y reintenta hasta 80 veces.
+   - ⚠️ Cambiar `COLORS`, la fórmula de la semilla o la lógica de baraja **cambia todos los niveles**: el nivel N dejaría de ser el mismo que antes.
+5. **Dificultad**: `colorsFor(L) = min(12, 3 + floor((L-1)/4))`, es decir, 3 colores en los niveles 1 a 4 y uno más cada 4 niveles, hasta 12 colores a partir del nivel 37.
+6. **Estado y guardado**: `S = {level, start, tubes, hist, moves, best, opts:{undo, hint}}`.
+   - Se guarda en `localStorage[KEY]` tras cada acción. `hist` se limita a 300 estados.
+   - `start` es el estado inicial del nivel y lo usa Reiniciar.
+7. **Diseño del estante**: `layout()` prueba repartir los tubos en 1 a 4 filas y elige el reparto que da el tubo más grande sin salirse de `#rack`.
+   - El resultado queda en `geo` y en las variables CSS `--tw` (ancho del tubo), `--u` (alto de una unidad) y `--th` (alto del tubo).
+   - Un `ResizeObserver` vuelve a dibujar cuando cambia el tamaño.
+8. **Dibujo**: `render()` reconstruye todo el estante con `createElement` (helper `div(clase)`) y `replaceChildren`; los colores van en `--c`/`--glow` con `style.setProperty`.
+   - Cada `.slot` contiene un `.tube` con estas capas: `.glass`, `.liq` (con un `.unit` por unidad), `.shine`, `.lip` y `.cork`.
+   - `.liq` usa `flex-direction: column-reverse`, así que el último hijo es la superficie del agua.
+9. **Animación de vertido**: `pour(a,b)` es asíncrona y mientras dura `busy = true` bloquea los toques. Sigue estos pasos:
+   1. El tubo origen se traslada sobre el destino y se inclina ±72°, con `transform-origin` en la boca.
+   2. Aparece un `.stream` (chorro) del color.
+   3. Las unidades del origen bajan su altura a 0 y en el destino se crean unidades que crecen.
+   4. El tubo origen vuelve a su sitio.
+   5. Se actualiza el estado, se guarda y se dibuja de nuevo.
+   6. Se comprueba si el nivel está ganado o atascado.
+
+   Los tiempos se controlan con `wait(ms)`, que se acorta si el usuario prefiere movimiento reducido.
+
+   ⚠️ Todo lo que cambie `S` (Reiniciar, Deshacer, Pista, Ajustes, Ir al nivel, Volver al 1) debe empezar con `if(busy)return;`. Si no, al terminar `pour()` aplicaría el movimiento sobre un estado distinto y corrompería los tubos guardados.
+10. **Interacción**: `tap(i)` aplica estas reglas:
+    - Un primer toque selecciona y levanta el tubo.
+    - Tocar un destino válido hace el vertido.
+    - Tocar otro tubo con agua cambia la selección.
+    - Tocar un tubo no válido lo hace temblar con la clase `.shake`.
+    - Tocar fuera de los tubos quita la selección.
+11. **Pista**: llama a `solve(S.tubes, 150000)` y resalta el primer movimiento, con borde dorado en el origen y discontinuo en el destino, durante 2,6 s. El par resaltado se guarda en `hint` para que sobreviva a un nuevo dibujado. Si desde el estado actual no hay solución, muestra un aviso.
+12. **Victoria**: aparece una tarjeta con "Siguiente nivel" y una explosión de gotas de colores. Además, cada tubo completado muestra un corcho.
+13. **Ajustes**: interruptores de Deshacer y Pista, "Ir al nivel N" y "Volver al 1". Este último pide un segundo toque para confirmar, porque no se usan `confirm()` ni `alert()`.
+14. **Arranque**: `start()` carga el estado guardado o genera el nivel 1.
+    - Las llamadas a `window.claude?.hot` solo sirven para la vista previa en Claude. Fuera de ella no hacen nada y se pueden borrar sin problema.
+
+## Diseño visual
+
+- Fondo de noche índigo con brillos radiales, fijo en oscuro (`color-scheme: dark`). Los tubos son de cristal blanco y el color lo pone el agua.
+- Tipografías: **Baloo 2** para títulos y números, y la fuente del sistema para el resto. Baloo 2 se sirve desde `baloo2-latin.woff2` (`@font-face` al principio del `<style>`), no desde Google Fonts, para no enviar la IP del jugador a terceros; el service worker la guarda para jugar sin conexión. Si falta el archivo se usa la fuente del sistema.
+- Se permite el zoom con dos dedos (accesibilidad); `touch-action: manipulation` en `body` evita el zoom con doble toque.
+- Botones redondos de 44 px y área táctil en todo el `.slot`, no solo en el tubo.
+- `[hidden]{display:none!important}` es necesario: sin esta regla, los modales `.veil` (con `display:grid`) no se ocultan.
+- Se respeta `prefers-reduced-motion`.
+
+## Probar
+
+- En local: Live Server en VS Code, o abrir `index.html` directamente. El service worker solo se registra en https, así que en local no hay modo sin conexión, y es normal.
+- Comprobar siempre en tamaño de móvil (unos 390×800) y con el nivel 40 (14 tubos), que es el caso más apretado.
+- Atajo para probar: Ajustes → activar Pista → pulsar Pista y seguirla resuelve cualquier nivel.
+- Para empezar de cero: Ajustes → Volver al 1, o borrar `localStorage['trasvase-v1']`.
+
+## Despliegue
+
+Repositorio `trasvase-colores-pwa` en GitHub (carpeta local con el mismo nombre), con GitHub Pages servido desde `main`, en la raíz. Hacer `push` a `main` publica en 1 o 2 minutos, en `https://TU-USUARIO.github.io/trasvase-colores-pwa/`.
+
+## Decisiones tomadas
+
+- Niveles infinitos generados, en lugar de una lista fija.
+- Capacidad de 4 unidades por tubo y siempre 2 tubos vacíos.
+- Ayudas incluidas: Deshacer (sin límite, activado por defecto) y Pista (desactivada por defecto). Reiniciar siempre visible.
+- No se incluyó la ayuda de "añadir tubo extra".
+- Un solo archivo de juego en lugar de separar HTML, CSS y JS, porque es más fácil de mantener al ser una app pequeña.
+
+## Ideas pendientes (sin implementar)
+
+- Niveles avanzados con un solo tubo vacío, o con capacidad 5.
+- Sonido al verter y al completar un tubo (con interruptor en Ajustes).
+- Símbolos sobre los colores para daltónicos.
+- Contador de mejor puntuación (menos movimientos) por nivel.
+- Ayuda de "añadir tubo extra", opcional en Ajustes.
