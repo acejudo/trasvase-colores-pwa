@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-/N3C6E7c4gyIMpYaFC9JFEQy4dvNL3Gli3kMjcGJNkc='; style-src 'sha256-bOgDTT0Zv8VfxOpFvLKmLykYo/gXTm26ut1zcyXszPU='; font-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-/N3C6E7c4gyIMpYaFC9JFEQy4dvNL3Gli3kMjcGJNkc='; style-src 'sha256-zWV28hsrV1wyj4sTZlcEQmrkvEl1aADSTBvjCfDCaMg='; font-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#120c33">
 <meta name="description" content="Ordena el agua de colores. Sin anuncios.">
@@ -70,7 +70,7 @@ main{flex:1;position:relative;min-height:0;overflow:hidden}
 .big{display:block;width:100%;height:54px;border:0;border-radius:16px;background:linear-gradient(180deg,#ffe36a,#ffbf1f);color:#2a1a00;font:800 21px "Baloo 2",system-ui,sans-serif;cursor:pointer;box-shadow:0 5px 0 #b37d00}
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 #b37d00}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--edge)}
-.row label{flex:1}
+.row label,.row .lbl{flex:1}
 .row small{display:block;color:var(--dim);font-size:13px}
 .sw{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:15px;background:rgba(255,255,255,.18);position:relative;cursor:pointer;flex:none;transition:background .2s;margin:0}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
@@ -116,7 +116,7 @@ main{flex:1;position:relative;min-height:0;overflow:hidden}
     <div class="row"><label for="oUndo">Botón deshacer<small>Retrocede movimientos sin límite</small></label><input type="checkbox" class="sw" id="oUndo"></div>
     <div class="row"><label for="oHint">Botón pista<small>Resalta un movimiento que lleva a la solución</small></label><input type="checkbox" class="sw" id="oHint"></div>
     <div class="row"><label for="goN">Ir al nivel<small>Cada número es siempre el mismo nivel</small></label><div class="go"><input type="number" id="goN" min="1" inputmode="numeric"><button class="sm" id="bGo">Ir</button></div></div>
-    <div class="row"><label>Progreso<small id="best">Nivel máximo: 1</small></label><button class="sm" id="bReset">Volver al 1</button></div>
+    <div class="row"><div class="lbl">Progreso<small id="best">Nivel máximo: 1</small></div><button class="sm" id="bReset">Volver al 1</button></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>

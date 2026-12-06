@@ -25,7 +25,7 @@ const csp = [
   "img-src 'self'",
   "manifest-src 'self'",
   "worker-src 'self'",
-  "connect-src 'none'",
+  "connect-src 'self'",
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",
