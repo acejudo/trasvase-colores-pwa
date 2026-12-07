@@ -120,7 +120,7 @@ El script está envuelto en un bloque `{ … }` y se organiza en secciones marca
 
 ## Despliegue
 
-Repositorio `trasvase-colores-pwa` en GitHub (carpeta local con el mismo nombre), con GitHub Pages servido desde `main`, en la raíz. Hacer `push` a `main` publica en 1 o 2 minutos, en `https://TU-USUARIO.github.io/trasvase-colores-pwa/`.
+Repositorio `trasvase-colores-pwa` en GitHub (carpeta local con el mismo nombre), con GitHub Pages servido desde `main`, en la raíz. Hacer `push` a `main` publica en 1 o 2 minutos, en `https://acejudo.github.io/trasvase-colores-pwa/`.
 
 ## Decisiones tomadas
 

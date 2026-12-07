@@ -2,13 +2,18 @@
 
 Juego de ordenar agua de colores, sin anuncios. Táctil, niveles infinitos y siempre resolubles, y se instala como app (PWA).
 
-## Publicarlo en GitHub Pages
+**▶ Jugar: https://acejudo.github.io/trasvase-colores-pwa/**
 
-1. Crea un repositorio llamado `trasvase-colores-pwa` y sube todos estos archivos a la raíz.
-2. En el repositorio: **Settings → Pages → Branch: main / (root) → Save**.
-3. Abre `https://TU-USUARIO.github.io/trasvase-colores-pwa/` en el móvil y usa **Añadir a pantalla de inicio**.
+## Instalar en el móvil
 
-`index.html` funciona también solo; el resto de archivos sirven para instalarlo y jugar sin conexión.
+- **iPhone / iPad**: abre el enlace en Safari → Compartir → **Añadir a pantalla de inicio**.
+- **Android**: abre el enlace en Chrome → ⋮ → **Instalar app**.
+
+Después de abrirlo una vez con conexión, funciona también sin conexión.
+
+## Publicación
+
+Se publica con GitHub Pages desde la rama `main`, en la raíz del repositorio: cada `push` a `main` actualiza el juego en uno o dos minutos. `index.html` funciona también solo; el resto de archivos sirven para instalarlo y jugar sin conexión.
 
 ## Cómo se juega
 
