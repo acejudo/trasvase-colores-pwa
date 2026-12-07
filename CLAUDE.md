@@ -91,7 +91,7 @@ El script está envuelto en un bloque `{ … }` y se organiza en secciones marca
     - `petSay(cara, frase, ms, color)` cambia la cara y muestra la frase; vuelve a `idle` pasados `ms`. Las frases salen al azar de `PH` (con `Math.random`, que no afecta a los niveles).
     - Reacciones: saluda al arrancar y en cada nivel nuevo; se alegra al cerrar un bote (borde del color del bote); celebra al ganar; se preocupa si no quedan movimientos, si la pista no encuentra solución o al armar Reiniciar; piensa al dar una pista; responde si se le toca; se duerme tras 40 s sin toques y se despierta con el siguiente.
     - Interruptor "Mascota" en Ajustes. Con movimiento reducido no hay animaciones (parpadeo, orejas, salto, zzz).
-    - Cabecera ajustada: `fit()` (al final de `render()` y al cargar la fuente) reduce la letra del título (mín. 20 px) y de la línea de colores (mín. 10 px) si no caben en una línea; por debajo de 375 px el gato mide 34 px. Caso más apretado: 360 px, nivel 40, Deshacer y Pista activados.
+    - Cabecera ajustada: `fit()` (al final de `render()` y al cargar la fuente) reduce la letra del título (mín. 20 px) y de la línea de colores (mín. 10 px) si no caben en una línea, y centra el gato con la línea del título (`translateY` en `#petw`); por debajo de 375 px el gato mide 34 px. Caso más apretado: 360 px, nivel 40, Deshacer y Pista activados.
 15. **Arranque**: `start()` carga el estado guardado o genera el nivel 1.
     - Las llamadas a `window.claude?.hot` solo sirven para la vista previa en Claude. Fuera de ella no hacen nada y se pueden borrar sin problema.
 

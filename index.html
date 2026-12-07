@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-VhORq5O6soH190yVJ8nZm77r/eNQpcr2PpPCnIy3Fvk='; style-src 'sha256-EmtsRvj/EmiZhTU/4yK6KLFuNSKBgcUDinIV+MsZL1E='; font-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-T6tBwVibh9smMb3vC5YwuLDOBTGK/ieo9zkXljXdLqU='; style-src 'sha256-EmtsRvj/EmiZhTU/4yK6KLFuNSKBgcUDinIV+MsZL1E='; font-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#120c33">
 <meta name="description" content="Ordena el agua de colores. Sin anuncios.">
@@ -302,6 +302,9 @@ function fit(){
     e.style.fontSize='';let s=parseFloat(getComputedStyle(e).fontSize);
     while(e.scrollWidth>e.clientWidth&&s>min){s-=1;e.style.fontSize=s+'px'}
   }
+  // El gato se centra con la línea del título, no con el bloque título + subtítulo.
+  const pw=$('petw');pw.style.transform='';
+  if(!pw.hidden){const a=$('title').getBoundingClientRect(),b=pw.getBoundingClientRect();pw.style.transform=`translateY(${Math.round(a.top+a.height/2-(b.top+b.height/2))}px)`}
 }
 document.fonts?.ready.then(fit);
 const tubeEl=i=>els[i].firstElementChild;
