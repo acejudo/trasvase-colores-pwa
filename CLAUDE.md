@@ -22,6 +22,7 @@ Juego web de ordenar agua de colores entre tubos ("water sort puzzle"). Es un pr
 | `baloo2-latin.woff2`, `OFL-Baloo2.txt` | Fuente Baloo 2 (subconjunto latino, variable 400–800) alojada en el repositorio, y su licencia SIL OFL 1.1, que debe acompañarla. |
 | `README.md` | Descripción pública del repositorio. |
 | `herramientas/actualizar-csp.mjs` | Recalcula la CSP de `index.html` (no se publica en la caché de la PWA). |
+| `herramientas/preparar-publicacion.mjs` | **Ejecutar antes de cada publicación**: comprueba LF, recalcula la CSP, verifica `FILES` y sube `CACHE` solo si hay cambios publicados y aún no se subió. |
 | `.gitattributes`, `.gitignore` | Fuerzan saltos de línea LF (necesario para los hashes de la CSP) e ignoran archivos locales. |
 
 ## Seguridad: Content-Security-Policy por hash
@@ -34,7 +35,7 @@ Juego web de ordenar agua de colores entre tubos ("water sort puzzle"). Es un pr
 - Live Server inyecta un script de recarga automática que la CSP bloquea: el juego funciona, pero hay que recargar a mano.
 - `load()` valida y reconstruye lo guardado en `localStorage` (que comparten todas las páginas de `usuario.github.io`); si algo no encaja, empieza en el nivel 1.
 
-**Al cambiar cualquier archivo publicado, sube la versión de `CACHE` en `sw.js`** (`trasvase-v1` → `trasvase-v2`…). Si no se hace, los móviles con la app instalada siguen sirviendo la versión antigua. Si se añade un archivo nuevo, inclúyelo también en la lista `FILES` de `sw.js`. La instalación descarga `FILES` con `cache: 'reload'` para saltarse la caché HTTP del navegador (GitHub Pages sirve con `max-age=600`); no quitarlo, o una versión nueva podría guardar archivos antiguos.
+**Al cambiar cualquier archivo publicado, sube la versión de `CACHE` en `sw.js`** (`trasvase-v1` → `trasvase-v2`…); `node herramientas/preparar-publicacion.mjs` lo hace solo, no editarla a mano. Si no se hace, los móviles con la app instalada siguen sirviendo la versión antigua. Si se añade un archivo nuevo, inclúyelo también en la lista `FILES` de `sw.js`. La instalación descarga `FILES` con `cache: 'reload'` para saltarse la caché HTTP del navegador (GitHub Pages sirve con `max-age=600`); no quitarlo, o una versión nueva podría guardar archivos antiguos. Al activarse, `sw.js` borra solo las cachés con prefijo `trasvase-`: todas las páginas de `usuario.github.io` comparten el almacén de cachés, y borrar las demás dejaría sin modo offline a otros juegos del usuario.
 
 ## Estructura de `index.html`
 

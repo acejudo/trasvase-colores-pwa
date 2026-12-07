@@ -25,6 +25,4 @@ Toca un tubo y luego otro: el agua de arriba se vierte si el destino está vací
 
 ## Actualizar
 
-Al cambiar cualquier archivo, sube la versión en `sw.js` (por ejemplo `trasvase-v3` → `trasvase-v4`) para que los móviles descarguen la nueva versión.
-
-`index.html` lleva una Content-Security-Policy que autoriza su script y su CSS por hash. Si cambias alguno de los dos, ejecuta `node herramientas/actualizar-csp.mjs`; si no, el juego no carga.
+Antes de cada publicación ejecuta `node herramientas/preparar-publicacion.mjs`: recalcula la Content-Security-Policy (que autoriza el script y el CSS de `index.html` por hash) y sube la versión de `CACHE` en `sw.js` para que los móviles descarguen la nueva versión. Mientras desarrollas, tras cambiar el script o el CSS basta con `node herramientas/actualizar-csp.mjs`.

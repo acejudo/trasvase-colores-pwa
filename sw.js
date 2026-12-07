@@ -1,5 +1,5 @@
 // Sube el número de versión cada vez que cambies algún archivo
-const CACHE = 'trasvase-v10';
+const CACHE = 'trasvase-v11';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './baloo2-latin.woff2'];
 self.addEventListener('install', e => {
   // cache:'reload' salta la caché HTTP del navegador (GitHub Pages usa max-age=600),
@@ -7,7 +7,10 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  // Solo borra versiones antiguas de ESTE juego: todas las páginas de usuario.github.io comparten
+  // el almacén de cachés, y borrar las demás dejaría sin modo offline a los otros juegos.
+  const PREFIX = CACHE.replace(/v\d+$/, '');
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
