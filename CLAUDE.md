@@ -7,7 +7,7 @@ Juego web de ordenar agua de colores entre tubos ("water sort puzzle"). Es un pr
 - **Simple**: HTML + CSS + JS plano en un único `index.html`. Sin frameworks, sin npm, sin bundler.
 - **Táctil primero**: se juega en el móvil, en vertical y con una sola pantalla sin scroll.
 - **Funciona solo**: `index.html` debe funcionar aunque se abra sin el resto de archivos. El resto sirve solo para la PWA.
-- **Ayudas**: Deshacer viene activado por defecto y Pista desactivada; las dos se cambian en Ajustes. Reiniciar siempre está visible.
+- **Ayudas**: Deshacer viene activado por defecto y Pista desactivada; las dos se cambian en Ajustes. Reiniciar siempre está visible y pide un segundo toque si hay movimientos.
 - **Niveles deterministas**: el nivel N es siempre el mismo en cualquier dispositivo.
 - Textos de la interfaz en **español**.
 
@@ -85,6 +85,7 @@ El script está envuelto en un bloque `{ … }` y se organiza en secciones marca
 11. **Pista**: llama a `solve(S.tubes, 150000)` y resalta el primer movimiento, con borde dorado en el origen y discontinuo en el destino, durante 2,6 s. El par resaltado se guarda en `hint` para que sobreviva a un nuevo dibujado. Si desde el estado actual no hay solución, muestra un aviso.
 12. **Victoria**: aparece una tarjeta con "Siguiente nivel" y una explosión de gotas de colores. Además, cada tubo completado muestra un corcho.
 13. **Ajustes**: interruptores de Deshacer y Pista, "Ir al nivel N" y "Volver al 1". Este último pide un segundo toque para confirmar, porque no se usan `confirm()` ni `alert()`.
+    - **Reiniciar** también pide confirmación si hay movimientos (está junto a Deshacer y es fácil pulsarlo sin querer): el primer toque pone el botón en rojo (clase `.arm`) y muestra un aviso; un segundo toque en 3 s reinicia. Pasado el tiempo, o al tocar cualquier otra cosa (un `pointerdown` en captura llama a `disarm()`), se cancela. Con 0 movimientos reinicia directamente.
 14. **Arranque**: `start()` carga el estado guardado o genera el nivel 1.
     - Las llamadas a `window.claude?.hot` solo sirven para la vista previa en Claude. Fuera de ella no hacen nada y se pueden borrar sin problema.
 

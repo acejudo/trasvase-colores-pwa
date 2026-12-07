@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-/N3C6E7c4gyIMpYaFC9JFEQy4dvNL3Gli3kMjcGJNkc='; style-src 'sha256-zWV28hsrV1wyj4sTZlcEQmrkvEl1aADSTBvjCfDCaMg='; font-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-qqLrkfWpy/3S0otHIeQOGn+lsH09EVakDscZyoeC+1U='; style-src 'sha256-0o3RBZZmybN0nnjmEL31ZYL1q2FDqued6Kl0hZ7YU84='; font-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#120c33">
 <meta name="description" content="Ordena el agua de colores. Sin anuncios.">
@@ -39,6 +39,7 @@ header{display:flex;align-items:center;gap:12px;padding:14px max(5vw,16px,env(sa
 .ib:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .ib:disabled{opacity:.35;cursor:default}
+.ib.arm{background:#5a1630;border-color:#ff3b4e}
 main{flex:1;position:relative;min-height:0;overflow:hidden}
 #rack{position:absolute;top:8px;bottom:16px;left:max(4vw,12px);right:max(4vw,12px);max-width:980px;margin:0 auto;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;touch-action:manipulation}
 .slot{position:relative;cursor:pointer}
@@ -304,7 +305,15 @@ $('rack').addEventListener('click',e=>{const s=e.target.closest('.slot');if(s)ta
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
 function newLevel(L){$('toast').classList.remove('on');const o=S.opts,b=Math.max(S.best||1,L);S=fresh(L,o,b);sel=-1;render();save()}
 
-$('bRestart').onclick=()=>{if(busy)return;S.tubes=clone(S.start);S.hist=[];S.moves=0;sel=-1;render();save()};
+/* Reiniciar pide un segundo toque en 3 s si hay movimientos que perder; tocar cualquier otra cosa lo cancela. */
+let armT=0;
+function disarm(){clearTimeout(armT);armT=0;$('bRestart').classList.remove('arm')}
+$('bRestart').onclick=()=>{
+  if(busy)return;
+  if(S.moves>0&&!armT){if(sel>=0){lift(sel,false);sel=-1}$('bRestart').classList.add('arm');toast('Toca otra vez para reiniciar el nivel');armT=setTimeout(disarm,3000);return}
+  disarm();$('toast').classList.remove('on');S.tubes=clone(S.start);S.hist=[];S.moves=0;sel=-1;render();save();
+};
+addEventListener('pointerdown',e=>{if(armT&&!e.target.closest('#bRestart'))disarm()},true);
 $('bUndo').onclick=()=>{if(busy||!S.hist.length)return;S.tubes=S.hist.pop();S.moves=Math.max(0,S.moves-1);sel=-1;render();save()};
 $('bHint').onclick=()=>{
   if(busy)return;if(sel>=0){lift(sel,false);sel=-1}
