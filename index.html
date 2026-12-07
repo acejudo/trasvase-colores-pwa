@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-COyQ9Ii1AZAuE2a3DLLYsfwRfs4TD6vJ3QxXijRgJSk='; style-src 'sha256-EmtsRvj/EmiZhTU/4yK6KLFuNSKBgcUDinIV+MsZL1E='; font-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ejtf8QdUjSSHoG2LyBVjsww1U+gutcBzZaGgIsLM8ZM='; style-src 'sha256-EmtsRvj/EmiZhTU/4yK6KLFuNSKBgcUDinIV+MsZL1E='; font-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#120c33">
 <meta name="description" content="Ordena el agua de colores. Sin anuncios.">
@@ -163,6 +163,7 @@ main{flex:1;position:relative;min-height:0;overflow:hidden}
     <div class="row"><label for="oUndo">Botón deshacer<small>Retrocede movimientos sin límite</small></label><input type="checkbox" class="sw" id="oUndo"></div>
     <div class="row"><label for="oHint">Botón pista<small>Resalta un movimiento que lleva a la solución</small></label><input type="checkbox" class="sw" id="oHint"></div>
     <div class="row"><label for="oPet">Mascota<small>Un gato que reacciona a tus jugadas</small></label><input type="checkbox" class="sw" id="oPet"></div>
+    <div class="row"><label for="oSound">Sonido<small>Al verter, cerrar botes y ganar</small></label><input type="checkbox" class="sw" id="oSound"></div>
     <div class="row"><label for="goN">Ir al nivel<small>Cada número es siempre el mismo nivel</small></label><div class="go"><input type="number" id="goN" min="1" inputmode="numeric"><button class="sm" id="bGo">Ir</button></div></div>
     <div class="row"><div class="lbl">Progreso<small id="best">Nivel máximo: 1</small></div><button class="sm" id="bReset">Volver al 1</button></div>
   </div>
@@ -238,7 +239,7 @@ function genLevel(L){
 }
 
 /* ---------- estado y guardado ---------- */
-function fresh(level,opts,best){const t=genLevel(level);return{level,start:t,tubes:clone(t),hist:[],moves:0,best:Math.max(best||1,level),opts:opts||{undo:true,hint:false,pet:true}}}
+function fresh(level,opts,best){const t=genLevel(level);return{level,start:t,tubes:clone(t),hist:[],moves:0,best:Math.max(best||1,level),opts:opts||{undo:true,hint:false,pet:true,sound:true}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({...S,hist:S.hist.slice(-300)}))}catch(e){}}
 /* Lo guardado se valida campo a campo y se reconstruye: solo pasan números y booleanos del tipo esperado. */
 const int=(x,min)=>Number.isInteger(x)&&x>=min;
@@ -247,7 +248,7 @@ function check(d){
   if(!d||typeof d!=='object'||!int(d.level,1)||!okTubes(d.tubes)||!okTubes(d.start)||d.tubes.length!==d.start.length)return null;
   const hist=Array.isArray(d.hist)&&d.hist.every(h=>okTubes(h)&&h.length===d.tubes.length)?d.hist.map(clone):[];
   const o=d.opts&&typeof d.opts==='object'?d.opts:{};
-  return{level:d.level,start:clone(d.start),tubes:clone(d.tubes),hist:hist.slice(-300),moves:int(d.moves,0)?d.moves:0,best:Math.max(int(d.best,1)?d.best:1,d.level),opts:{undo:o.undo===true,hint:o.hint===true,pet:o.pet!==false}};
+  return{level:d.level,start:clone(d.start),tubes:clone(d.tubes),hist:hist.slice(-300),moves:int(d.moves,0)?d.moves:0,best:Math.max(int(d.best,1)?d.best:1,d.level),opts:{undo:o.undo===true,hint:o.hint===true,pet:o.pet!==false,sound:o.sound!==false}};
 }
 function load(data){
   const fromHot=check(data);if(fromHot)return fromHot;
@@ -329,6 +330,7 @@ async function pour(a,b){
   requestAnimationFrame(()=>st.style.transform='scaleY(1)');
   await wait(110);
   const src=T.querySelectorAll('.unit'),dst=tubeEl(b).querySelector('.liq');
+  sndPour(S.tubes[b].length,k);
   for(let i=0;i<k;i++){
     src[src.length-1-i].style.height='0px';
     const u=div('unit');u.style.setProperty('--c',color);u.style.height='0px';dst.appendChild(u);
@@ -343,7 +345,7 @@ async function pour(a,b){
   S.hist.push(clone(S.tubes));
   S.tubes=apply(S.tubes,a,b);S.moves++;
   busy=false;render();save();
-  const cb=S.tubes[b];if(full1(cb))els[b].firstElementChild.classList.add('done');
+  const cb=S.tubes[b];if(full1(cb)){els[b].firstElementChild.classList.add('done');sndCork()}
   quiet++; // movimientos desde la última frase del gato
   if(won(S.tubes)){petSay('party',pick(PH.party),2400);setTimeout(win,450)}
   else if(!moves(S.tubes).length){petSay('worried','',3500);toast('No quedan movimientos. '+(S.opts.undo?'Deshaz o reinicia.':'Reinicia el nivel.'))}
@@ -366,7 +368,7 @@ function tap(i){
   lift(sel,false);
   if(ts[i].length&&!full1(ts[i])){sel=i;lift(i,true)}else{shake(i);sel=-1}
 }
-function shake(i){const e=els[i];e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
+function shake(i){sndBad();const e=els[i];e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
 $('rack').addEventListener('click',e=>{const s=e.target.closest('.slot');if(s)tap(+s.dataset.i);else if(sel>=0&&!busy){lift(sel,false);sel=-1}});
 
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -393,7 +395,60 @@ function petSay(face,msg,ms=1800,color){
 // Tras 40 s sin tocar nada se duerme; el siguiente toque lo despierta.
 function nap(){clearTimeout(napT);napT=setTimeout(()=>{if(S.opts.pet&&$('pet').dataset.f==='idle')$('pet').dataset.f='sleep'},40000)}
 addEventListener('pointerdown',e=>{if($('pet').dataset.f==='sleep'&&!e.target.closest('#pet'))petSay('hello','¡Ay! Me había dormido');else nap()},true);
-$('pet').addEventListener('click',()=>petSay('happy',pick(PH.pat),1400));
+$('pet').addEventListener('click',()=>{petSay('happy',pick(PH.pat),1400);sndMeow()});
+
+/* ---------- sonido ---------- */
+// Todo se sintetiza con Web Audio: sin archivos, funciona sin conexión y no afecta a la CSP.
+// Los móviles solo dejan sonar tras un toque: el contexto se crea en el primer pointerdown.
+let AC=null,OUT=null,NOISE=null;
+function audio(make){
+  if(!S.opts.sound)return null;
+  if(!AC){
+    if(!make)return null; // solo se crea dentro de un toque; antes, los sonidos no suenan
+    const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+    AC=new C();OUT=AC.createGain();OUT.gain.value=.9;OUT.connect(AC.destination);
+    NOISE=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NOISE.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }
+  if(AC.state==='suspended')AC.resume();
+  return AC;
+}
+addEventListener('pointerdown',()=>audio(true),true);
+// Un tono con envolvente: frecuencia f (que puede ir hacia f2), empieza en t (s), dura d (s), volumen v.
+function tone(f,{f2,t=0,d=.12,type='sine',v=.25,dest}={}){
+  const a=audio();if(!a)return;
+  const o=a.createOscillator(),g=a.createGain(),t0=a.currentTime+t;
+  o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.006);g.gain.exponentialRampToValueAtTime(.0008,t0+d);
+  o.connect(g);g.connect(dest||OUT);o.start(t0);o.stop(t0+d+.03);
+}
+// Verter: burbujas cuyo tono sube a medida que se llena el bote (de 'from' a 'from+k' unidades), sobre un siseo suave de agua.
+function sndPour(from,k){
+  const a=audio();if(!a)return;
+  const dur=.42,t0=a.currentTime,n=3+k*3;
+  const src=a.createBufferSource(),bp=a.createBiquadFilter(),g=a.createGain();
+  src.buffer=NOISE;bp.type='bandpass';bp.frequency.value=900;bp.Q.value=.8;
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.07,t0+.05);g.gain.linearRampToValueAtTime(0,t0+dur);
+  src.connect(bp);bp.connect(g);g.connect(OUT);src.start(t0);src.stop(t0+dur+.05);
+  for(let i=0;i<n;i++){
+    const p=i/(n-1),fill=(from+k*p)/CAP,f=260*Math.pow(2,fill*1.6)*(1+(Math.random()-.5)*.12);
+    tone(f,{f2:f*1.7,t:p*(dur-.06)+Math.random()*.02,d:.06,v:.2});
+  }
+}
+// Cerrar un bote: "plop" de corcho y una nota brillante.
+function sndCork(){tone(700,{f2:140,d:.08,v:.35});tone(1568,{t:.09,d:.5,type:'triangle',v:.12});tone(2349,{t:.09,d:.4,type:'triangle',v:.06})}
+// Victoria: arpegio ascendente.
+function sndWin(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,{t:i*.09,d:.45,type:'triangle',v:.16}))}
+// Movimiento no válido: golpecito grave.
+function sndBad(){tone(150,{f2:90,d:.13,v:.3})}
+// Maullido: sierra filtrada con un filtro que pasa de "i" a "au", y tono que sube y baja.
+function sndMeow(){
+  const a=audio();if(!a)return;
+  const t0=a.currentTime,d=.5,o=a.createOscillator(),bp=a.createBiquadFilter(),g=a.createGain();
+  o.type='sawtooth';o.frequency.setValueAtTime(520,t0);o.frequency.linearRampToValueAtTime(820,t0+.13);o.frequency.linearRampToValueAtTime(560,t0+d);
+  bp.type='bandpass';bp.Q.value=5;bp.frequency.setValueAtTime(1700,t0);bp.frequency.linearRampToValueAtTime(2300,t0+.12);bp.frequency.linearRampToValueAtTime(900,t0+d);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.5,t0+.05);g.gain.setValueAtTime(.5,t0+.3);g.gain.exponentialRampToValueAtTime(.001,t0+d);
+  o.connect(bp);bp.connect(g);g.connect(OUT);o.start(t0);o.stop(t0+d+.03);
+}
 
 /* Reiniciar pide un segundo toque en 3 s si hay movimientos que perder; tocar cualquier otra cosa lo cancela. */
 let armT=0;
@@ -417,6 +472,7 @@ $('bHint').onclick=()=>{
 };
 
 function win(){
+  sndWin();
   $('winT').textContent=`¡Nivel ${S.level} completado!`;
   $('winP').textContent=`En ${S.moves} movimientos. El siguiente tendrá ${colorsFor(S.level+1)} colores.`;
   $('win').hidden=false;
@@ -432,19 +488,20 @@ function win(){
 $('bNext').onclick=()=>{$('win').hidden=true;newLevel(S.level+1)};
 
 /* ---------- ajustes ---------- */
-$('bSet').onclick=()=>{if(busy)return;$('oUndo').checked=S.opts.undo;$('oHint').checked=S.opts.hint;$('oPet').checked=S.opts.pet;$('goN').value=S.level;$('best').textContent='Nivel máximo alcanzado: '+(S.best||S.level);$('bReset').textContent='Volver al 1';$('bReset').classList.remove('warn');$('set').hidden=false};
+$('bSet').onclick=()=>{if(busy)return;$('oUndo').checked=S.opts.undo;$('oHint').checked=S.opts.hint;$('oPet').checked=S.opts.pet;$('oSound').checked=S.opts.sound;$('goN').value=S.level;$('best').textContent='Nivel máximo alcanzado: '+(S.best||S.level);$('bReset').textContent='Volver al 1';$('bReset').classList.remove('warn');$('set').hidden=false};
 $('bClose').onclick=()=>{$('set').hidden=true};
 $('set').addEventListener('click',e=>{if(e.target.id==='set')$('set').hidden=true});
 $('oUndo').onchange=e=>{S.opts.undo=e.target.checked;render();save()};
 $('oHint').onchange=e=>{S.opts.hint=e.target.checked;render();save()};
 $('oPet').onchange=e=>{S.opts.pet=e.target.checked;$('pet').dataset.f='idle';$('say').classList.remove('on');render();save()};
+$('oSound').onchange=e=>{S.opts.sound=e.target.checked;save();if(S.opts.sound){audio(true);sndCork()}}; // al activarlo suena una muestra
 $('bGo').onclick=()=>{if(busy)return;const n=Math.floor(+$('goN').value);if(Number.isSafeInteger(n)&&n>=1){$('set').hidden=true;newLevel(n)}};
 $('bReset').onclick=e=>{if(busy)return;const b=e.currentTarget;if(!b.classList.contains('warn')){b.classList.add('warn');b.textContent='¿Seguro? Toca otra vez';return}S.best=1;$('set').hidden=true;newLevel(1)};
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('set').hidden=true}});
 
 /* ---------- arranque ---------- */
 function start(data){
-  S=load(data);S.opts=S.opts||{undo:true,hint:false,pet:true};
+  S=load(data);S.opts=S.opts||{undo:true,hint:false,pet:true,sound:true};
   render();save();
   let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!busy)render()},80)}).observe($('rack'));
   window.claude?.hot?.snapshot?.(()=>S);
