@@ -19,6 +19,7 @@ Toca un tubo y luego otro: el agua de arriba se vierte si el destino está vací
 - Cada nivel se genera a partir de su número, así que el nivel 37 es siempre el mismo, y se comprueba con un solucionador antes de mostrarlo.
 - Dificultad: 3 colores al principio, uno más cada 4 niveles, hasta 12. Siempre hay 2 tubos vacíos.
 - Deshacer viene activado y Pista desactivada; las dos se cambian en Ajustes.
+- Un gato acompaña la partida: saluda, se alegra al cerrar un bote, celebra al ganar y se duerme si lo dejas solo. Se puede quitar en Ajustes.
 - El progreso se guarda en el navegador. No hay anuncios, analítica ni peticiones a terceros.
 - Fuente: [Baloo 2](https://github.com/EkType/Baloo2), bajo licencia SIL Open Font License 1.1 (ver `OFL-Baloo2.txt`).
 

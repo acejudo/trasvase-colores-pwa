@@ -56,7 +56,7 @@ El script está envuelto en un bloque `{ … }` y se organiza en secciones marca
    - Valida cada nivel con `solve(ts, 60000)` y reintenta hasta 80 veces.
    - ⚠️ Cambiar `COLORS`, la fórmula de la semilla o la lógica de baraja **cambia todos los niveles**: el nivel N dejaría de ser el mismo que antes.
 5. **Dificultad**: `colorsFor(L) = min(12, 3 + floor((L-1)/4))`, es decir, 3 colores en los niveles 1 a 4 y uno más cada 4 niveles, hasta 12 colores a partir del nivel 37.
-6. **Estado y guardado**: `S = {level, start, tubes, hist, moves, best, opts:{undo, hint}}`.
+6. **Estado y guardado**: `S = {level, start, tubes, hist, moves, best, opts:{undo, hint, pet}}`. `pet` (mascota) viene activado; las partidas guardadas sin ese campo lo toman como activado.
    - Se guarda en `localStorage[KEY]` tras cada acción. `hist` se limita a 300 estados.
    - `start` es el estado inicial del nivel y lo usa Reiniciar.
 7. **Diseño del estante**: `layout()` prueba repartir los tubos en 1 a 4 filas y elige el reparto que da el tubo más grande sin salirse de `#rack`.
@@ -86,7 +86,13 @@ El script está envuelto en un bloque `{ … }` y se organiza en secciones marca
 12. **Victoria**: aparece una tarjeta con "Siguiente nivel" y una explosión de gotas de colores. Además, cada tubo completado muestra un corcho.
 13. **Ajustes**: interruptores de Deshacer y Pista, "Ir al nivel N" y "Volver al 1". Este último pide un segundo toque para confirmar, porque no se usan `confirm()` ni `alert()`.
     - **Reiniciar** también pide confirmación si hay movimientos (está junto a Deshacer y es fácil pulsarlo sin querer): el primer toque pone el botón en rojo (clase `.arm`) y muestra un aviso; un segundo toque en 3 s reinicia. Pasado el tiempo, o al tocar cualquier otra cosa (un `pointerdown` en captura llama a `disarm()`), se cancela. Con 0 movimientos reinicia directamente.
-14. **Arranque**: `start()` carga el estado guardado o genera el nivel 1.
+14. **Mascota** (sección `mascota`): un gato en SVG fijo en el marcado (`#pet`, junto al título) con un bocadillo `#say`.
+    - La cara se elige con `data-f`: `idle`, `hello`, `happy`, `party`, `worried`, `think`, `sleep`. Cada parte variable del SVG tiene la clase `v` y una `c-…`; el CSS muestra las de cada cara. Nada se genera como HTML: el texto va con `textContent` y el color del borde del bocadillo con `style.setProperty('--say', …)`.
+    - `petSay(cara, frase, ms, color)` cambia la cara y muestra la frase; vuelve a `idle` pasados `ms`. Las frases salen al azar de `PH` (con `Math.random`, que no afecta a los niveles).
+    - Reacciones: saluda al arrancar y en cada nivel nuevo; se alegra al cerrar un bote (borde del color del bote); celebra al ganar; se preocupa si no quedan movimientos, si la pista no encuentra solución o al armar Reiniciar; piensa al dar una pista; responde si se le toca; se duerme tras 40 s sin toques y se despierta con el siguiente.
+    - Interruptor "Mascota" en Ajustes. Con movimiento reducido no hay animaciones (parpadeo, orejas, salto, zzz).
+    - Cabecera ajustada: `fit()` (al final de `render()` y al cargar la fuente) reduce la letra del título (mín. 20 px) y de la línea de colores (mín. 10 px) si no caben en una línea; por debajo de 375 px el gato mide 34 px. Caso más apretado: 360 px, nivel 40, Deshacer y Pista activados.
+15. **Arranque**: `start()` carga el estado guardado o genera el nivel 1.
     - Las llamadas a `window.claude?.hot` solo sirven para la vista previa en Claude. Fuera de ella no hacen nada y se pueden borrar sin problema.
 
 ## Diseño visual

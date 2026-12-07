@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-qqLrkfWpy/3S0otHIeQOGn+lsH09EVakDscZyoeC+1U='; style-src 'sha256-0o3RBZZmybN0nnjmEL31ZYL1q2FDqued6Kl0hZ7YU84='; font-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-VhORq5O6soH190yVJ8nZm77r/eNQpcr2PpPCnIy3Fvk='; style-src 'sha256-AlruJRqyJGVMvPTHaona1X1yguwOKdnvVGHEEJVHW1A='; font-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#120c33">
 <meta name="description" content="Ordena el agua de colores. Sin anuncios.">
@@ -28,10 +28,31 @@
 html,body{height:100%;margin:0}
 body{background:radial-gradient(circle at 15% 20%,rgba(120,80,255,.28),transparent 40%),radial-gradient(circle at 85% 75%,rgba(255,80,200,.16),transparent 45%),radial-gradient(circle at 60% 10%,rgba(40,180,255,.14),transparent 35%),linear-gradient(170deg,var(--bg),var(--bg2));background-attachment:fixed;color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .app{height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-header{display:flex;align-items:center;gap:12px;padding:14px max(5vw,16px,env(safe-area-inset-right,0px)) 6px max(5vw,16px,env(safe-area-inset-left,0px));max-width:980px;width:100%;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;padding:14px max(4vw,14px,env(safe-area-inset-right,0px)) 6px max(4vw,14px,env(safe-area-inset-left,0px));max-width:980px;width:100%;margin:0 auto}
 .lvl{flex:1}
-.lvl h1{font:800 clamp(30px,6vw,42px)/1 "Baloo 2",system-ui,sans-serif;letter-spacing:-.02em;margin:0}
-.lvl p{margin:2px 0 0;color:var(--dim);font-size:14px}
+.lvl h1{font:800 clamp(30px,6vw,42px)/1 "Baloo 2",system-ui,sans-serif;letter-spacing:-.02em;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvl p{margin:2px 0 0;color:var(--dim);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* mascota: gato en SVG; data-f elige la cara mostrando u ocultando sus partes */
+header{position:relative;z-index:6}
+.petw{position:relative;flex:none}
+.pet{width:42px;height:42px;cursor:pointer;touch-action:manipulation;transform-origin:50% 90%}
+.pet svg{width:100%;height:100%;display:block;overflow:visible}
+.pet .v{display:none}
+.pet[data-f=idle] :is(.c-eo,.c-mw),.pet[data-f=hello] :is(.c-eh,.c-mo),.pet[data-f=happy] :is(.c-eh,.c-mo),.pet[data-f=party] :is(.c-eh,.c-mo,.c-st),.pet[data-f=worried] :is(.c-eo,.c-br,.c-mf,.c-sw),.pet[data-f=think] :is(.c-el,.c-mr),.pet[data-f=sleep] :is(.c-ec,.c-mw,.c-z){display:inline}
+.pet .c-eo{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.pet .c-ear{transform-box:fill-box;transform-origin:50% 100%;animation:twitch 7s infinite}
+@keyframes twitch{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-12deg)}96%{transform:rotate(4deg)}}
+.pet.hop{animation:hop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hop{30%{transform:translateY(-9px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
+.pet[data-f=hello]{animation:tilt 1s ease-in-out}
+@keyframes tilt{25%{transform:rotate(-10deg)}50%{transform:rotate(8deg)}75%{transform:rotate(-5deg)}}
+.pet .c-z{animation:zz 2.4s ease-in-out infinite}
+@keyframes zz{0%{opacity:0;transform:translate(0,4px)}40%{opacity:1}100%{opacity:0;transform:translate(6px,-8px)}}
+.say{position:absolute;left:2px;top:calc(100% + 8px);background:#f4efff;color:#2a1f5c;font:700 15px/1.2 system-ui,sans-serif;padding:7px 12px;border-radius:12px;border:2px solid var(--say,#f4efff);white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.35);opacity:0;transform:translateY(-4px) scale(.9);transform-origin:16px 0;transition:opacity .18s,transform .18s;pointer-events:none}
+.say::before{content:"";position:absolute;left:14px;top:-7px;border:6px solid transparent;border-top:0;border-bottom:7px solid var(--say,#f4efff)}
+.say.on{opacity:1;transform:none}
+@media(max-width:374px){.pet{width:34px;height:34px}}
 .btns{display:flex;gap:6px;flex:none}
 .ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:rgba(255,255,255,.07);color:var(--ink);display:grid;place-items:center;cursor:pointer;touch-action:manipulation;transition:transform .12s,background .12s}
 .ib:hover{background:rgba(255,255,255,.14)}
@@ -84,13 +105,38 @@ main{flex:1;position:relative;min-height:0;overflow:hidden}
 .x{position:absolute;top:12px;right:12px}
 .drop{position:fixed;z-index:31;width:12px;height:12px;border-radius:50% 50% 50% 0;pointer-events:none;animation:fly 1.1s cubic-bezier(.2,.7,.4,1) forwards}
 @keyframes fly{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.4) rotate(220deg);opacity:0}}
-@media(prefers-reduced-motion:reduce){.tube,.unit,.stream{transition-duration:.01s!important}.drop{display:none}.slot.hint-a .glass,.slot.hint-b .glass{animation:none;box-shadow:0 0 20px rgba(255,217,58,.7)}}
+@media(prefers-reduced-motion:reduce){.pet,.pet *{animation:none!important}.tube,.unit,.stream{transition-duration:.01s!important}.drop{display:none}.slot.hint-a .glass,.slot.hint-b .glass{animation:none;box-shadow:0 0 20px rgba(255,217,58,.7)}}
 </style>
 
 </head>
 <body>
 <div class="app">
   <header>
+    <div class="petw" id="petw">
+      <div class="pet" id="pet" data-f="idle" role="img" aria-label="Gato mascota">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <g class="c-ear"><path d="M9 30 13 5 30 17z" fill="#f4efff"/><path d="M13 25 15 11 25 18z" fill="#ffadc6"/></g>
+          <g class="c-ear"><path d="M55 30 51 5 34 17z" fill="#f4efff"/><path d="M51 25 49 11 39 18z" fill="#ffadc6"/></g>
+          <ellipse cx="32" cy="37" rx="25" ry="21" fill="#f4efff"/>
+          <g fill="#ffadc6" opacity=".55"><circle cx="15" cy="44" r="4"/><circle cx="49" cy="44" r="4"/></g>
+          <path d="M1 38h11M2 45l10-2.5M63 38H52M62 45l-10-2.5" stroke="#b9b0dc" stroke-width="1.4" stroke-linecap="round"/>
+          <g class="v c-eo" fill="#2a1f5c"><ellipse cx="23" cy="35" rx="3.4" ry="4.4"/><ellipse cx="41" cy="35" rx="3.4" ry="4.4"/><circle cx="24.3" cy="33.3" r="1.2" fill="#fff"/><circle cx="42.3" cy="33.3" r="1.2" fill="#fff"/></g>
+          <path class="v c-eh" d="M19 37q4-6 8 0M37 37q4-6 8 0" fill="none" stroke="#2a1f5c" stroke-width="2.6" stroke-linecap="round"/>
+          <path class="v c-ec" d="M19 35q4 4 8 0M37 35q4 4 8 0" fill="none" stroke="#2a1f5c" stroke-width="2.4" stroke-linecap="round"/>
+          <g class="v c-el" fill="#2a1f5c"><ellipse cx="25.5" cy="33" rx="3.2" ry="4.2"/><ellipse cx="43.5" cy="33" rx="3.2" ry="4.2"/></g>
+          <path class="v c-br" d="M17.5 30.5l7.5-3M46.5 30.5l-7.5-3" stroke="#2a1f5c" stroke-width="2" stroke-linecap="round"/>
+          <path d="M29.8 41h4.4l-2.2 2.6z" fill="#ff7fa3"/>
+          <path class="v c-mw" d="M27 45q2.5 3 5 0q2.5 3 5 0" fill="none" stroke="#2a1f5c" stroke-width="1.8" stroke-linecap="round"/>
+          <path class="v c-mo" d="M26.5 45q5.5 9 11 0z" fill="#ff6f91" stroke="#2a1f5c" stroke-width="1.6" stroke-linejoin="round"/>
+          <path class="v c-mf" d="M28 48.5q4-4 8 0" fill="none" stroke="#2a1f5c" stroke-width="1.8" stroke-linecap="round"/>
+          <ellipse class="v c-mr" cx="33" cy="47.5" rx="2.2" ry="2.6" fill="#2a1f5c"/>
+          <path class="v c-sw" d="M55 20q3.5 5.5 0 8q-3.5-2.5 0-8z" fill="#7cc8ff"/>
+          <g class="v c-st" fill="#ffd93a"><path d="M3 4l1.6 3.4L8 9 4.6 10.6 3 14l-1.6-3.4L-2 9l3.4-1.6z"/><path d="M61 0l1.3 2.7L65 4l-2.7 1.3L61 8l-1.3-2.7L57 4l2.7-1.3z"/></g>
+          <text class="v c-z" x="51" y="9" fill="#cfc8ff" font-size="13" font-weight="800" font-family="system-ui,sans-serif">z</text>
+        </svg>
+      </div>
+      <div class="say" id="say" aria-live="polite"></div>
+    </div>
     <div class="lvl"><h1 id="title">Nivel 1</h1><p id="sub">3 colores · 0 movimientos</p></div>
     <div class="btns">
       <button class="ib" id="bUndo" aria-label="Deshacer" title="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
@@ -116,6 +162,7 @@ main{flex:1;position:relative;min-height:0;overflow:hidden}
     <p>Deshacer viene activado y Pista desactivada.</p>
     <div class="row"><label for="oUndo">Botón deshacer<small>Retrocede movimientos sin límite</small></label><input type="checkbox" class="sw" id="oUndo"></div>
     <div class="row"><label for="oHint">Botón pista<small>Resalta un movimiento que lleva a la solución</small></label><input type="checkbox" class="sw" id="oHint"></div>
+    <div class="row"><label for="oPet">Mascota<small>Un gato que reacciona a tus jugadas</small></label><input type="checkbox" class="sw" id="oPet"></div>
     <div class="row"><label for="goN">Ir al nivel<small>Cada número es siempre el mismo nivel</small></label><div class="go"><input type="number" id="goN" min="1" inputmode="numeric"><button class="sm" id="bGo">Ir</button></div></div>
     <div class="row"><div class="lbl">Progreso<small id="best">Nivel máximo: 1</small></div><button class="sm" id="bReset">Volver al 1</button></div>
   </div>
@@ -191,7 +238,7 @@ function genLevel(L){
 }
 
 /* ---------- estado y guardado ---------- */
-function fresh(level,opts,best){const t=genLevel(level);return{level,start:t,tubes:clone(t),hist:[],moves:0,best:Math.max(best||1,level),opts:opts||{undo:true,hint:false}}}
+function fresh(level,opts,best){const t=genLevel(level);return{level,start:t,tubes:clone(t),hist:[],moves:0,best:Math.max(best||1,level),opts:opts||{undo:true,hint:false,pet:true}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({...S,hist:S.hist.slice(-300)}))}catch(e){}}
 /* Lo guardado se valida campo a campo y se reconstruye: solo pasan números y booleanos del tipo esperado. */
 const int=(x,min)=>Number.isInteger(x)&&x>=min;
@@ -200,7 +247,7 @@ function check(d){
   if(!d||typeof d!=='object'||!int(d.level,1)||!okTubes(d.tubes)||!okTubes(d.start)||d.tubes.length!==d.start.length)return null;
   const hist=Array.isArray(d.hist)&&d.hist.every(h=>okTubes(h)&&h.length===d.tubes.length)?d.hist.map(clone):[];
   const o=d.opts&&typeof d.opts==='object'?d.opts:{};
-  return{level:d.level,start:clone(d.start),tubes:clone(d.tubes),hist:hist.slice(-300),moves:int(d.moves,0)?d.moves:0,best:Math.max(int(d.best,1)?d.best:1,d.level),opts:{undo:o.undo===true,hint:o.hint===true}};
+  return{level:d.level,start:clone(d.start),tubes:clone(d.tubes),hist:hist.slice(-300),moves:int(d.moves,0)?d.moves:0,best:Math.max(int(d.best,1)?d.best:1,d.level),opts:{undo:o.undo===true,hint:o.hint===true,pet:o.pet!==false}};
 }
 function load(data){
   const fromHot=check(data);if(fromHot)return fromHot;
@@ -243,10 +290,20 @@ function render(){
   if(hint){els[hint[0]]?.classList.add('hint-a');els[hint[1]]?.classList.add('hint-b')}
   $('title').textContent='Nivel '+S.level;
   $('sub').textContent=`${S.tubes.length-2} colores · ${S.moves} mov.`;
+  $('petw').hidden=!S.opts.pet;
   $('bUndo').hidden=!S.opts.undo;$('bHint').hidden=!S.opts.hint;
   $('bUndo').disabled=!S.hist.length;
   $('tip').hidden=!(S.level===1&&S.moves===0);
+  fit();
 }
+/* Si el título o la línea de colores no caben (pantalla estrecha, todos los botones, niveles altos), se reduce su letra sin partir la línea. */
+function fit(){
+  for(const[e,min]of[[$('title'),20],[$('sub'),10]]){
+    e.style.fontSize='';let s=parseFloat(getComputedStyle(e).fontSize);
+    while(e.scrollWidth>e.clientWidth&&s>min){s-=1;e.style.fontSize=s+'px'}
+  }
+}
+document.fonts?.ready.then(fit);
 const tubeEl=i=>els[i].firstElementChild;
 function lift(i,on){tubeEl(i).style.transform=on?`translateY(${-geo.lift}px)`:''}
 
@@ -284,8 +341,9 @@ async function pour(a,b){
   S.tubes=apply(S.tubes,a,b);S.moves++;
   busy=false;render();save();
   const cb=S.tubes[b];if(full1(cb))els[b].firstElementChild.classList.add('done');
-  if(won(S.tubes))setTimeout(win,450);
-  else if(!moves(S.tubes).length)toast('No quedan movimientos. '+(S.opts.undo?'Deshaz o reinicia.':'Reinicia el nivel.'));
+  if(won(S.tubes)){petSay('party',pick(PH.party),2400);setTimeout(win,450)}
+  else if(!moves(S.tubes).length){petSay('worried','',3500);toast('No quedan movimientos. '+(S.opts.undo?'Deshaz o reinicia.':'Reinicia el nivel.'))}
+  else if(full1(cb))petSay('happy',pick(PH.happy),1800,color);
 }
 
 /* ---------- interacción ---------- */
@@ -303,15 +361,37 @@ function shake(i){const e=els[i];e.classList.remove('shake');void e.offsetWidth;
 $('rack').addEventListener('click',e=>{const s=e.target.closest('.slot');if(s)tap(+s.dataset.i);else if(sel>=0&&!busy){lift(sel,false);sel=-1}});
 
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
-function newLevel(L){$('toast').classList.remove('on');const o=S.opts,b=Math.max(S.best||1,L);S=fresh(L,o,b);sel=-1;render();save()}
+function newLevel(L){$('toast').classList.remove('on');const o=S.opts,b=Math.max(S.best||1,L);S=fresh(L,o,b);sel=-1;render();save();petSay('hello',pick(['¡Vamos allá!',`¡A por el ${L}!`,'¡Otro más!']))}
+
+/* ---------- mascota ---------- */
+// Caras (data-f en #pet): idle, hello, happy, party, worried, think, sleep. Las frases son al azar: no afectan a los niveles.
+const PH={happy:['¡Bien!','¡Uno menos!','¡Genial!','¡Eso es!','¡Prrr!'],party:['¡Lo has conseguido!','¡Miau-ravilloso!','¡Campeón!'],think:['Mmm… mira ese','Prueba este','Yo haría este'],pat:['¡Miau!','¡Prrr!','¡Miau, miau!']};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let petT=0,sayT=0,napT=0;
+function petSay(face,msg,ms=1800,color){
+  if(!S.opts.pet)return;
+  const p=$('pet'),b=$('say');
+  p.dataset.f=face;p.classList.remove('hop');
+  if(face==='happy'||face==='party'){void p.offsetWidth;p.classList.add('hop')}
+  clearTimeout(petT);petT=setTimeout(()=>{p.dataset.f='idle';p.classList.remove('hop')},ms);
+  clearTimeout(sayT);
+  if(msg){b.textContent=msg;if(color)b.style.setProperty('--say',color);else b.style.removeProperty('--say');b.classList.add('on');sayT=setTimeout(()=>b.classList.remove('on'),ms)}
+  else b.classList.remove('on');
+  nap();
+}
+// Tras 40 s sin tocar nada se duerme; el siguiente toque lo despierta.
+function nap(){clearTimeout(napT);napT=setTimeout(()=>{if(S.opts.pet&&$('pet').dataset.f==='idle')$('pet').dataset.f='sleep'},40000)}
+addEventListener('pointerdown',e=>{if($('pet').dataset.f==='sleep'&&!e.target.closest('#pet'))petSay('hello','¡Ay! Me había dormido');else nap()},true);
+$('pet').addEventListener('click',()=>petSay('happy',pick(PH.pat),1400));
 
 /* Reiniciar pide un segundo toque en 3 s si hay movimientos que perder; tocar cualquier otra cosa lo cancela. */
 let armT=0;
 function disarm(){clearTimeout(armT);armT=0;$('bRestart').classList.remove('arm')}
 $('bRestart').onclick=()=>{
   if(busy)return;
-  if(S.moves>0&&!armT){if(sel>=0){lift(sel,false);sel=-1}$('bRestart').classList.add('arm');toast('Toca otra vez para reiniciar el nivel');armT=setTimeout(disarm,3000);return}
-  disarm();$('toast').classList.remove('on');S.tubes=clone(S.start);S.hist=[];S.moves=0;sel=-1;render();save();
+  if(S.moves>0&&!armT){if(sel>=0){lift(sel,false);sel=-1}$('bRestart').classList.add('arm');toast('Toca otra vez para reiniciar el nivel');petSay('worried','',3000);armT=setTimeout(disarm,3000);return}
+  const had=S.moves>0;disarm();$('toast').classList.remove('on');S.tubes=clone(S.start);S.hist=[];S.moves=0;sel=-1;render();save();
+  if(had)petSay('hello','¡De nuevo!');
 };
 addEventListener('pointerdown',e=>{if(armT&&!e.target.closest('#bRestart'))disarm()},true);
 $('bUndo').onclick=()=>{if(busy||!S.hist.length)return;S.tubes=S.hist.pop();S.moves=Math.max(0,S.moves-1);sel=-1;render();save()};
@@ -319,8 +399,9 @@ $('bHint').onclick=()=>{
   if(busy)return;if(sel>=0){lift(sel,false);sel=-1}
   if(won(S.tubes))return;
   const p=solve(S.tubes,150000);
-  if(!p||!p.length){toast(S.opts.undo?'Desde aquí no hay solución: deshaz o reinicia.':'Desde aquí no hay solución: reinicia el nivel.');return}
+  if(!p||!p.length){petSay('worried','',3000);toast(S.opts.undo?'Desde aquí no hay solución: deshaz o reinicia.':'Desde aquí no hay solución: reinicia el nivel.');return}
   clearHint();hint=p[0];els[hint[0]].classList.add('hint-a');els[hint[1]].classList.add('hint-b');
+  petSay('think',pick(PH.think),2600);
   hintT=setTimeout(clearHint,2600);
 };
 
@@ -340,22 +421,24 @@ function win(){
 $('bNext').onclick=()=>{$('win').hidden=true;newLevel(S.level+1)};
 
 /* ---------- ajustes ---------- */
-$('bSet').onclick=()=>{if(busy)return;$('oUndo').checked=S.opts.undo;$('oHint').checked=S.opts.hint;$('goN').value=S.level;$('best').textContent='Nivel máximo alcanzado: '+(S.best||S.level);$('bReset').textContent='Volver al 1';$('bReset').classList.remove('warn');$('set').hidden=false};
+$('bSet').onclick=()=>{if(busy)return;$('oUndo').checked=S.opts.undo;$('oHint').checked=S.opts.hint;$('oPet').checked=S.opts.pet;$('goN').value=S.level;$('best').textContent='Nivel máximo alcanzado: '+(S.best||S.level);$('bReset').textContent='Volver al 1';$('bReset').classList.remove('warn');$('set').hidden=false};
 $('bClose').onclick=()=>{$('set').hidden=true};
 $('set').addEventListener('click',e=>{if(e.target.id==='set')$('set').hidden=true});
 $('oUndo').onchange=e=>{S.opts.undo=e.target.checked;render();save()};
 $('oHint').onchange=e=>{S.opts.hint=e.target.checked;render();save()};
+$('oPet').onchange=e=>{S.opts.pet=e.target.checked;$('pet').dataset.f='idle';$('say').classList.remove('on');render();save()};
 $('bGo').onclick=()=>{if(busy)return;const n=Math.floor(+$('goN').value);if(Number.isSafeInteger(n)&&n>=1){$('set').hidden=true;newLevel(n)}};
 $('bReset').onclick=e=>{if(busy)return;const b=e.currentTarget;if(!b.classList.contains('warn')){b.classList.add('warn');b.textContent='¿Seguro? Toca otra vez';return}S.best=1;$('set').hidden=true;newLevel(1)};
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('set').hidden=true}});
 
 /* ---------- arranque ---------- */
 function start(data){
-  S=load(data);S.opts=S.opts||{undo:true,hint:false};
+  S=load(data);S.opts=S.opts||{undo:true,hint:false,pet:true};
   render();save();
   let rt;new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!busy)render()},80)}).observe($('rack'));
   window.claude?.hot?.snapshot?.(()=>S);
   if(won(S.tubes))setTimeout(win,300);
+  else setTimeout(()=>petSay('hello','¡Hola!',2200),500);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
 

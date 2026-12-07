@@ -1,5 +1,5 @@
 // Sube el número de versión cada vez que cambies algún archivo
-const CACHE = 'trasvase-v6';
+const CACHE = 'trasvase-v7';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './baloo2-latin.woff2'];
 self.addEventListener('install', e => {
   // cache:'reload' salta la caché HTTP del navegador (GitHub Pages usa max-age=600),
