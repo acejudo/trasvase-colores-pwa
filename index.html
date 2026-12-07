@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-T6tBwVibh9smMb3vC5YwuLDOBTGK/ieo9zkXljXdLqU='; style-src 'sha256-EmtsRvj/EmiZhTU/4yK6KLFuNSKBgcUDinIV+MsZL1E='; font-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-COyQ9Ii1AZAuE2a3DLLYsfwRfs4TD6vJ3QxXijRgJSk='; style-src 'sha256-EmtsRvj/EmiZhTU/4yK6KLFuNSKBgcUDinIV+MsZL1E='; font-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#120c33">
 <meta name="description" content="Ordena el agua de colores. Sin anuncios.">
@@ -344,9 +344,15 @@ async function pour(a,b){
   S.tubes=apply(S.tubes,a,b);S.moves++;
   busy=false;render();save();
   const cb=S.tubes[b];if(full1(cb))els[b].firstElementChild.classList.add('done');
+  quiet++; // movimientos desde la última frase del gato
   if(won(S.tubes)){petSay('party',pick(PH.party),2400);setTimeout(win,450)}
   else if(!moves(S.tubes).length){petSay('worried','',3500);toast('No quedan movimientos. '+(S.opts.undo?'Deshaz o reinicia.':'Reinicia el nivel.'))}
-  else if(full1(cb))petSay('happy',pick(PH.happy),1800,color);
+  else if(full1(cb)){
+    const total=S.tubes.length-2,closed=S.tubes.filter(full1).length;
+    petSay('happy',total-closed===1?'¡Solo queda uno!':total>=6&&closed===Math.ceil(total/2)?'¡Ya vas por la mitad!':pick(PH.happy),1800,color);
+  }
+  else if(quiet>1&&cb.length===CAP-1&&run(cb)===CAP-1)petSay('hello',pick(PH.almost),1600,color);
+  else if(quiet>=quietMax)petSay('hello',pick(PH.cheer),1600);
 }
 
 /* ---------- interacción ---------- */
@@ -368,9 +374,11 @@ function newLevel(L){$('toast').classList.remove('on');const o=S.opts,b=Math.max
 
 /* ---------- mascota ---------- */
 // Caras (data-f en #pet): idle, hello, happy, party, worried, think, sleep. Las frases son al azar: no afectan a los niveles.
-const PH={happy:['¡Bien!','¡Uno menos!','¡Genial!','¡Eso es!','¡Prrr!'],party:['¡Lo has conseguido!','¡Miau-ravilloso!','¡Campeón!'],think:['Mmm… mira ese','Prueba este','Yo haría este'],pat:['¡Miau!','¡Prrr!','¡Miau, miau!']};
+const PH={happy:['¡Bien!','¡Uno menos!','¡Genial!','¡Eso es!','¡Prrr!'],party:['¡Lo has conseguido!','¡Miau-ravilloso!','¡Campeón!'],think:['Mmm… mira ese','Prueba este','Yo haría este'],pat:['¡Miau!','¡Prrr!','¡Miau, miau!'],almost:['¡Ya casi!','¡Uno más y lo cierras!','¡Casi casi!'],cheer:['¡Sigue así!','¡Vas bien!','Mmm, interesante…','¡Ánimo!','¡Me gusta!','¡Buena!']};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 let petT=0,sayT=0,napT=0;
+// Ánimo cada pocos pasos: si pasan quietMax movimientos (5–8, al azar) sin que el gato diga nada, comenta algo.
+let quiet=0,quietMax=5;
 function petSay(face,msg,ms=1800,color){
   if(!S.opts.pet)return;
   const p=$('pet'),b=$('say');
@@ -378,7 +386,7 @@ function petSay(face,msg,ms=1800,color){
   if(face==='happy'||face==='party'){void p.offsetWidth;p.classList.add('hop')}
   clearTimeout(petT);petT=setTimeout(()=>{p.dataset.f='idle';p.classList.remove('hop')},ms);
   clearTimeout(sayT);
-  if(msg){b.textContent=msg;if(color)b.style.setProperty('--say',color);else b.style.removeProperty('--say');b.classList.add('on');sayT=setTimeout(()=>b.classList.remove('on'),ms)}
+  if(msg){quiet=0;quietMax=5+Math.floor(Math.random()*4);b.textContent=msg;if(color)b.style.setProperty('--say',color);else b.style.removeProperty('--say');b.classList.add('on');sayT=setTimeout(()=>b.classList.remove('on'),ms)}
   else b.classList.remove('on');
   nap();
 }
