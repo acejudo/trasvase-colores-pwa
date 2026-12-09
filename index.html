@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ejtf8QdUjSSHoG2LyBVjsww1U+gutcBzZaGgIsLM8ZM='; style-src 'sha256-EmtsRvj/EmiZhTU/4yK6KLFuNSKBgcUDinIV+MsZL1E='; font-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-WZtqYG0bNfiwfL9qurD1cjlnTKYChE6H6vMD02rGjk4='; style-src 'sha256-7qynD1x0trVeLSYTYNDMhe+R6199Qv0SQtvAtYJwct0='; font-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#120c33">
 <meta name="description" content="Ordena el agua de colores. Sin anuncios.">
@@ -39,6 +39,13 @@ header{position:relative;z-index:6}
 .pet svg{width:100%;height:100%;display:block;overflow:visible}
 .pet .v{display:none}
 .pet[data-f=idle] :is(.c-eo,.c-mw),.pet[data-f=hello] :is(.c-eh,.c-mo),.pet[data-f=happy] :is(.c-eh,.c-mo),.pet[data-f=party] :is(.c-eh,.c-mo,.c-st),.pet[data-f=worried] :is(.c-eo,.c-br,.c-mf,.c-sw),.pet[data-f=think] :is(.c-el,.c-mr),.pet[data-f=sleep] :is(.c-ec,.c-mw,.c-z){display:inline}
+.pet[data-f=angry] .c-an{display:inline}
+.pet[data-f=angry]{animation:hiss .08s linear 10 alternate} /* tiembla mientras bufa */
+@keyframes hiss{from{transform:translateX(-1.5px) rotate(-3deg)}to{transform:translateX(1.5px) rotate(3deg)}}
+.pet[data-f=angry] .c-ear{animation:none;transform:rotate(-13deg) translateY(1px)} /* orejas aplastadas hacia atrás */
+.pet[data-f=angry] .c-ear+.c-ear{transform:rotate(13deg) translateY(1px)}
+.pet .c-ag{transform-box:fill-box;transform-origin:center;animation:throb .45s ease-in-out infinite alternate}
+@keyframes throb{to{transform:scale(1.3)}}
 .pet .c-eo{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
 @keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 .pet .c-ear{transform-box:fill-box;transform-origin:50% 100%;animation:twitch 7s infinite}
@@ -131,6 +138,7 @@ main{flex:1;position:relative;min-height:0;overflow:hidden}
           <path class="v c-mo" d="M26.5 45q5.5 9 11 0z" fill="#ff6f91" stroke="#2a1f5c" stroke-width="1.6" stroke-linejoin="round"/>
           <path class="v c-mf" d="M28 48.5q4-4 8 0" fill="none" stroke="#2a1f5c" stroke-width="1.8" stroke-linecap="round"/>
           <ellipse class="v c-mr" cx="33" cy="47.5" rx="2.2" ry="2.6" fill="#2a1f5c"/>
+          <g class="v c-an"><path d="M19.5 32.5 26.5 35.2Q26.5 39.5 23 39.5 19.5 39.5 19.5 35z M44.5 32.5 37.5 35.2Q37.5 39.5 41 39.5 44.5 39.5 44.5 35z" fill="#2a1f5c"/><path d="M16.5 28.5l10 4M47.5 28.5l-10 4" stroke="#2a1f5c" stroke-width="2.6" stroke-linecap="round"/><path d="M25.5 46.5q6.5-4 13 0q-1.5 5.5-6.5 5.5t-6.5-5.5z" fill="#2a1f5c" stroke="#2a1f5c" stroke-width="1.4" stroke-linejoin="round"/><path d="M27.6 45.6l1.3 3 1.2-3.6zM36.4 45.6l-1.3 3-1.2-3.6z" fill="#fff"/><path class="c-ag" d="M-1 17q3 .5 3-2.5M7 17q-3 .5-3-2.5M-1 21q3-.5 3 2.5M7 21q-3-.5-3 2.5" fill="none" stroke="#ff4d5e" stroke-width="2.2" stroke-linecap="round"/></g>
           <path class="v c-sw" d="M55 20q3.5 5.5 0 8q-3.5-2.5 0-8z" fill="#7cc8ff"/>
           <g class="v c-st" fill="#ffd93a"><path d="M3 4l1.6 3.4L8 9 4.6 10.6 3 14l-1.6-3.4L-2 9l3.4-1.6z"/><path d="M61 0l1.3 2.7L65 4l-2.7 1.3L61 8l-1.3-2.7L57 4l2.7-1.3z"/></g>
           <text class="v c-z" x="51" y="9" fill="#cfc8ff" font-size="13" font-weight="800" font-family="system-ui,sans-serif">z</text>
@@ -375,8 +383,8 @@ function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');c
 function newLevel(L){$('toast').classList.remove('on');const o=S.opts,b=Math.max(S.best||1,L);S=fresh(L,o,b);sel=-1;render();save();petSay('hello',pick(['¡Vamos allá!',`¡A por el ${L}!`,'¡Otro más!']))}
 
 /* ---------- mascota ---------- */
-// Caras (data-f en #pet): idle, hello, happy, party, worried, think, sleep. Las frases son al azar: no afectan a los niveles.
-const PH={happy:['¡Bien!','¡Uno menos!','¡Genial!','¡Eso es!','¡Prrr!'],party:['¡Lo has conseguido!','¡Miau-ravilloso!','¡Campeón!'],think:['Mmm… mira ese','Prueba este','Yo haría este'],pat:['¡Miau!','¡Prrr!','¡Miau, miau!'],almost:['¡Ya casi!','¡Uno más y lo cierras!','¡Casi casi!'],cheer:['¡Sigue así!','¡Vas bien!','Mmm, interesante…','¡Ánimo!','¡Me gusta!','¡Buena!']};
+// Caras (data-f en #pet): idle, hello, happy, party, worried, think, sleep, angry (al tocarlo muchas veces seguidas). Las frases son al azar: no afectan a los niveles.
+const PH={happy:['¡Bien!','¡Uno menos!','¡Genial!','¡Eso es!','¡Prrr!'],party:['¡Lo has conseguido!','¡Miau-ravilloso!','¡Campeón!'],think:['Mmm… mira ese','Prueba este','Yo haría este'],pat:['¡Miau!','¡Prrr!','¡Miau, miau!'],angry:['¡Fffff! ¡Déjame!','¡Ya vale! ¡Fffff!','¡Grrr! ¡Basta ya!'],almost:['¡Ya casi!','¡Uno más y lo cierras!','¡Casi casi!'],cheer:['¡Sigue así!','¡Vas bien!','Mmm, interesante…','¡Ánimo!','¡Me gusta!','¡Buena!']};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 let petT=0,sayT=0,napT=0;
 // Ánimo cada pocos pasos: si pasan quietMax movimientos (5–8, al azar) sin que el gato diga nada, comenta algo.
@@ -388,14 +396,25 @@ function petSay(face,msg,ms=1800,color){
   if(face==='happy'||face==='party'){void p.offsetWidth;p.classList.add('hop')}
   clearTimeout(petT);petT=setTimeout(()=>{p.dataset.f='idle';p.classList.remove('hop')},ms);
   clearTimeout(sayT);
-  if(msg){quiet=0;quietMax=5+Math.floor(Math.random()*4);b.textContent=msg;if(color)b.style.setProperty('--say',color);else b.style.removeProperty('--say');b.classList.add('on');sayT=setTimeout(()=>b.classList.remove('on'),ms)}
+  if(msg){quiet=0;quietMax=5+Math.floor(Math.random()*4);b.textContent=msg;if(color)b.style.setProperty('--say',color);else b.style.removeProperty('--say');b.classList.add('on');sayT=setTimeout(()=>b.classList.remove('on'),ms*2)} // el texto se queda el doble que la cara, para leerlo con calma
   else b.classList.remove('on');
   nap();
 }
 // Tras 40 s sin tocar nada se duerme; el siguiente toque lo despierta.
 function nap(){clearTimeout(napT);napT=setTimeout(()=>{if(S.opts.pet&&$('pet').dataset.f==='idle')$('pet').dataset.f='sleep'},40000)}
 addEventListener('pointerdown',e=>{if($('pet').dataset.f==='sleep'&&!e.target.closest('#pet'))petSay('hello','¡Ay! Me había dormido');else nap()},true);
-$('pet').addEventListener('click',()=>{petSay('happy',pick(PH.pat),1400);sndMeow()});
+// Toques al gato: maúlla. Si lo tocan 4 veces en menos de 1,5 s, bufa y se enfada 3,5 s
+// (no hace caso a más toques); luego vuelve a la cara normal y se quita el bocadillo.
+let pats=[],angryT=0;
+$('pet').addEventListener('click',()=>{
+  const n=performance.now();if(n<angryT)return;
+  pats=pats.filter(t=>n-t<1500);pats.push(n);
+  if(pats.length>=4&&S.opts.pet){
+    pats=[];angryT=n+3500;const m=pick(PH.angry);petSay('angry',m,3500);sndHiss();
+    setTimeout(()=>{const b=$('say');if(b.textContent===m)b.classList.remove('on')},3500);return;
+  }
+  petSay('happy',pick(PH.pat),1400);sndMeow();
+});
 
 /* ---------- sonido ---------- */
 // Todo se sintetiza con Web Audio: sin archivos, funciona sin conexión y no afecta a la CSP.
@@ -448,6 +467,20 @@ function sndMeow(){
   bp.type='bandpass';bp.Q.value=5;bp.frequency.setValueAtTime(1700,t0);bp.frequency.linearRampToValueAtTime(2300,t0+.12);bp.frequency.linearRampToValueAtTime(900,t0+d);
   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.5,t0+.05);g.gain.setValueAtTime(.5,t0+.3);g.gain.exponentialRampToValueAtTime(.001,t0+d);
   o.connect(bp);bp.connect(g);g.connect(OUT);o.start(t0);o.stop(t0+d+.03);
+}
+// Bufido: ruido por un paso banda agudo ("kkhhh") que arranca de golpe y un gruñido grave muy flojo debajo. Suena al enfadar al gato.
+function sndHiss(){
+  const a=audio();if(!a)return;
+  const t0=a.currentTime,d=.75,n=a.sampleRate*d|0,buf=a.createBuffer(1,n,a.sampleRate),x=buf.getChannelData(0);
+  for(let i=0;i<n;i++)x[i]=Math.random()*2-1;
+  const s=a.createBufferSource(),bp=a.createBiquadFilter(),g=a.createGain();
+  s.buffer=buf;bp.type='bandpass';bp.Q.value=.9;bp.frequency.setValueAtTime(3200,t0);bp.frequency.linearRampToValueAtTime(4800,t0+.12);bp.frequency.linearRampToValueAtTime(3600,t0+d);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.55,t0+.02);g.gain.exponentialRampToValueAtTime(.3,t0+.25);g.gain.setValueAtTime(.3,t0+.45);g.gain.exponentialRampToValueAtTime(.001,t0+d);
+  s.connect(bp);bp.connect(g);g.connect(OUT);s.start(t0);s.stop(t0+d+.02);
+  const o=a.createOscillator(),lp=a.createBiquadFilter(),h=a.createGain();
+  o.type='sawtooth';o.frequency.setValueAtTime(95,t0);o.frequency.linearRampToValueAtTime(80,t0+d);lp.type='lowpass';lp.frequency.value=500;
+  h.gain.setValueAtTime(0,t0);h.gain.linearRampToValueAtTime(.12,t0+.05);h.gain.exponentialRampToValueAtTime(.001,t0+d);
+  o.connect(lp);lp.connect(h);h.connect(OUT);o.start(t0);o.stop(t0+d+.03);
 }
 
 /* Reiniciar pide un segundo toque en 3 s si hay movimientos que perder; tocar cualquier otra cosa lo cancela. */
